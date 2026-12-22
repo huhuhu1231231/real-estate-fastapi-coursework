@@ -1,0 +1,11 @@
+:root { --ink:#17243a; --muted:#68758a; --accent:#275dad; }
+body { background:#f6f8fb; color:var(--ink); }
+.navbar-brand { font-weight:800; letter-spacing:.2px; }
+.hero { background:linear-gradient(120deg,#dce9fb,#eef3fb 60%,#e8f4f0); color:#182b49; }
+.hero .lead { color:#52647e; }
+.card { border:1px solid #e7ebf1; border-radius:16px; box-shadow:0 6px 22px rgba(28,48,78,.045); }
+.property-card { transition:transform .15s ease, box-shadow .15s ease; }
+.property-card:hover { transform:translateY(-3px); box-shadow:0 12px 28px rgba(28,48,78,.09); }
+.price { color:#1e579f; }
+.form-control,.form-select { padding:.65rem .8rem; }
+footer { background:#fff; }

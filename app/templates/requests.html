@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-4">Заявки на просмотр</h1>
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+<thead><tr><th>ID</th><th>Клиент</th><th>Объект</th><th>Дата просмотра</th><th>Комментарий клиента</th><th>Статус</th><th>Изменить</th></tr></thead>
+<tbody>
+{% for r in items %}
+<tr>
+  <td>{{ r.id }}</td>
+  <td>{{ r.client.full_name }}<div class="small text-muted">{{ r.client.email }}</div></td>
+  <td>{{ r.property.title }}</td>
+  <td>{{ r.preferred_datetime.strftime('%d.%m.%Y %H:%M') }}</td>
+  <td style="min-width:220px; white-space:pre-wrap">{{ r.message or 'Комментарий не указан.' }}</td>
+  <td>{{ {'new':'Новая','confirmed':'Подтверждена','completed':'Завершена','rejected':'Отклонена'}.get(r.status, r.status) }}</td>
+  <td><form method="post" action="{{ url_for('main.update_request_status', request_id=r.id) }}" class="d-flex gap-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select class="form-select form-select-sm" name="status">{% for s,label in [('new','Новая'),('confirmed','Подтверждена'),('completed','Завершена'),('rejected','Отклонена')] %}<option value="{{ s }}" {% if r.status==s %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <button class="btn btn-sm btn-outline-primary">OK</button>
+  </form></td>
+</tr>
+{% else %}<tr><td colspan="7">Заявок нет.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

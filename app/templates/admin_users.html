@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h1 class="h3 mb-1">Управление пользователями</h1><p class="text-muted mb-0">Всего пользователей: {{ users|length }}</p></div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('main.admin') }}">Назад в панель</a>
+</div>
+<div class="table-responsive"><table class="table table-striped align-middle">
+<thead><tr><th>ID</th><th>ФИО</th><th>Email</th><th>Текущая роль</th><th>Статус</th><th>Изменить роль</th></tr></thead>
+<tbody>
+{% for user in users %}
+<tr>
+  <td>{{ user.id }}</td><td>{{ user.full_name }}</td><td>{{ user.email }}</td>
+  <td>{{ {'client':'Клиент','employee':'Сотрудник','admin':'Администратор'}.get(user.role, user.role) }}</td>
+  <td>{{ 'Активен' if user.is_active else 'Отключён' }}</td>
+  <td>
+    {% if user.id == current_user.id %}<span class="text-muted small">Собственная роль не изменяется</span>
+    {% else %}
+    <form method="post" action="{{ url_for('main.update_user_role', user_id=user.id) }}" class="d-flex gap-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <select class="form-select form-select-sm" name="role">
+        <option value="client" {% if user.role=='client' %}selected{% endif %}>Клиент</option>
+        <option value="employee" {% if user.role=='employee' %}selected{% endif %}>Сотрудник</option>
+        <option value="admin" {% if user.role=='admin' %}selected{% endif %}>Администратор</option>
+      </select>
+      <button class="btn btn-sm btn-primary">Сохранить</button>
+    </form>
+    {% endif %}
+  </td>
+</tr>
+{% else %}<tr><td colspan="6">Пользователей пока нет.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

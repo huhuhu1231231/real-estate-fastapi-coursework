@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}<h1 class="h3">Личный кабинет</h1><p class="text-muted">{{ current_user.full_name }} · {{ current_user.email }} · роль: {{ current_user.role }}</p>
+<h2 class="h5 mt-4">Мои заявки на просмотр</h2><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Объект</th><th>Дата просмотра</th><th>Статус</th><th>Создана</th></tr></thead><tbody>
+{% for r in requests_list %}<tr><td><a href="{{ url_for('main.property_detail', property_id=r.property_id) }}">{{ r.property.title }}</a></td><td>{{ r.preferred_datetime.strftime('%d.%m.%Y %H:%M') }}</td><td>{{ r.status }}</td><td>{{ r.created_at.strftime('%d.%m.%Y') }}</td></tr>{% else %}<tr><td colspan="4" class="text-muted">Заявок пока нет.</td></tr>{% endfor %}
+</tbody></table></div>{% endblock %}

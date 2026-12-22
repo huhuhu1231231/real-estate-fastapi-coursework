@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}<div class="row justify-content-center"><div class="col-lg-7"><div class="card"><div class="card-body p-4">
+<h1 class="h3 mb-4">{{ title }}</h1><form method="post" novalidate>{{ form.hidden_tag() }}
+{% for field in form if field.name not in ['csrf_token','submit'] %}
+<div class="mb-3">{{ field.label(class="form-label") }}
+{% if field.type == 'TextAreaField' %}{{ field(class="form-control", rows=4) }}
+{% elif field.type == 'SelectField' %}{{ field(class="form-select") }}
+{% elif field.name == 'preferred_datetime' %}{{ field(class="form-control", min=minimum_datetime) }}
+{% elif field.name == 'full_name' %}{{ field(class="form-control", pattern="[A-Za-zА-Яа-яЁё\s'-]+", title="Используйте только буквы, пробелы и дефис", oninput="this.value=this.value.replace(/[0-9]/g,'')") }}
+{% else %}{{ field(class="form-control") }}{% endif %}
+{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+{% endfor %}{{ form.submit(class="btn btn-primary") }}</form></div></div></div></div>{% endblock %}

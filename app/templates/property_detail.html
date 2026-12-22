@@ -1,0 +1,133 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<a href="{{ url_for('main.index') }}" class="text-decoration-none">
+    ← Назад в каталог
+</a>
+
+<div class="row g-4 mt-1">
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+
+                <span class="badge text-bg-light">
+                    {{ prop.property_type }} · {{ prop.city }}
+                </span>
+
+                <h1 class="h2 mt-3">{{ prop.title }}</h1>
+
+                <p class="text-muted">{{ prop.address }}</p>
+
+                <div class="display-6 fw-bold price mb-4">
+                    {{ "{:,.0f}".format(prop.price).replace(",", " ") }} ₽
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-6">
+                        <strong>{{ prop.rooms }}</strong>
+                        <div class="small text-muted">Комнат</div>
+                    </div>
+
+                    <div class="col-6">
+                        <strong>{{ prop.area }} м²</strong>
+                        <div class="small text-muted">Площадь</div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <h2 class="h5">Описание</h2>
+                <p>{{ prop.description }}</p>
+
+                {% if current_user.is_authenticated and current_user.role in ['employee', 'admin'] %}
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+
+                        <a class="btn btn-outline-secondary"
+                           href="{{ url_for('main.edit_property', property_id=prop.id) }}">
+                            Редактировать
+                        </a>
+
+                        <a class="btn btn-outline-danger"
+                           href="{{ url_for('main.owner_contacts', property_id=prop.id) }}">
+                            Скрытые контакты
+                        </a>
+
+                        {% if current_user.role == 'admin' %}
+                            <form method="POST"
+                                  action="{{ url_for('main.delete_property', property_id=prop.id) }}"
+                                  onsubmit="return confirm('Вы действительно хотите удалить этот объект недвижимости?');">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button type="submit" class="btn btn-danger">
+                                    Удалить объект
+                                </button>
+                            </form>
+                        {% endif %}
+
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+
+        <div class="card">
+            <div class="card-body">
+
+                <h2 class="h5">Запись на просмотр</h2>
+
+                {% if current_user.is_authenticated %}
+                    <a class="btn btn-primary w-100"
+                       href="{{ url_for('main.create_request', property_id=prop.id) }}">
+                        Оставить заявку
+                    </a>
+                {% else %}
+                    <p class="text-muted">
+                        Войдите или зарегистрируйтесь, чтобы записаться.
+                    </p>
+
+                    <a class="btn btn-primary w-100"
+                       href="{{ url_for('main.login') }}">
+                        Войти
+                    </a>
+                {% endif %}
+
+                <p class="small text-muted mt-3 mb-0">
+                    Контактные данные собственника скрыты и не передаются
+                    в публичную часть сайта.
+                </p>
+
+            </div>
+        </div>
+
+        {% if realtor_contact %}
+            <div class="card mt-3">
+                <div class="card-body">
+
+                    <h2 class="h6">Контакт риелтора</h2>
+
+                    <p class="mb-1">
+                        {{ realtor_contact.phone or "Телефон уточняйте у агентства" }}
+                    </p>
+
+                    <p class="mb-0">
+                        {{ realtor_contact.email }}
+                    </p>
+
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
